@@ -1,0 +1,15 @@
+split,group,questions,answerable,unanswerable
+test,All,521,422,99
+test,English,92,82,10
+test,Indic,429,340,89
+test,Cross-lingual,224,176,48
+test,Code-mixed,205,164,41
+test,Indic native only,224,176,48
+test,Mismatch incl. mixed,429,340,89
+val,All,516,346,170
+val,English,83,65,18
+val,Indic,433,281,152
+val,Cross-lingual,226,145,81
+val,Code-mixed,207,136,71
+val,Indic native only,226,145,81
+val,Mismatch incl. mixed,433,281,152

@@ -1,0 +1,17 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "train_total": 2385,
+  "train_usable": 1728,
+  "val_total": 516,
+  "val_usable": 395,
+  "steps": 216,
+  "data_sha256": {
+    "train.jsonl": "21773425f5a26cf25d4c1f9e2d767ed68694ee2ad66e648bf8b08278eaf9a8d3",
+    "val.jsonl": "d97005640acc92e6a812136644200caf4d07f39e060dbc37ec43f0863730c421",
+    "passages.jsonl": "0802b609a263cb9fffca281a2239de9ade544cb4967e979a17dd4f79d6cd14f5",
+    "split_report.json": "2c792ca9cdb032c7aa0b921ab2a1b4b629aa225e28d655582349eb8bbcfbd7ad"
+  },
+  "batch": 2,
+  "gradient_accumulation": 4,
+  "fp16": true
+}

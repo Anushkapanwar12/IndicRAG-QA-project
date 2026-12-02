@@ -1,0 +1,13 @@
+{
+  "id": "example:en:native",
+  "group_id": "example",
+  "family": "replace_with_actual_family",
+  "language": "en",
+  "form": "native",
+  "question": "Replace with reviewed agricultural question",
+  "answer": "Replace with answer supported by verified source",
+  "answerable": true,
+  "gold_passage_ids": ["replace_with_actual_passage_id"],
+  "evidence_language": "en",
+  "reviewed": false
+}

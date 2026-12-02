@@ -1,0 +1,15 @@
+{
+  "seed": 42, "languages": ["en","hi","bn","mr","ta","te"],
+  "retrievers": {
+    "minilm": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "e5": "intfloat/multilingual-e5-base", "bge": "BAAI/bge-m3",
+    "muril": "google/muril-base-cased", "indicbert": "ai4bharat/indic-bert"
+  },
+  "llms": {"qwen3b":"Qwen/Qwen2.5-3B-Instruct", "qwen7b":"Qwen/Qwen2.5-7B-Instruct", "gemma4b":"google/gemma-3-4b-it"},
+  "draft_model":"qwen3b", "train_llm":"qwen3b", "top_k":5, "max_k":10,
+  "chunk_words":180, "overlap_words":35, "alpha":0.5,
+  "embedding_batch":8, "embedding_epochs":1, "embedding_max_length":256,
+  "llm_epochs":1, "llm_max_length":768, "llm_new_tokens":160,
+  "reranker":"BAAI/bge-reranker-v2-m3", "nli":"MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "nli_threshold":0.70, "aux_per_language":300, "draft_groups":600
+}

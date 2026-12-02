@@ -1,0 +1,2663 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ed">
+  <meta name="description"
+    content="IndicRAG-QA — an evidence-grounded multilingual agricultural research system with ICAR Kharif advisories across 6 Indic languages.">
+  <title>IndicRAG-QA — Multilingual Evidence-Grounded Agricultural QA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f4f3ed;
+      --paper-card: #ffffff;
+      --ink: #17291e;
+      --muted: #69746a;
+      --line: #d7dbd0;
+      --green: #2f6b45;
+      --green-light: #e5f0e8;
+      --lime: #d7f06d;
+      --lime-dark: #8da427;
+      --soft: #e7ebdf;
+      --orange: #d67a48;
+      --orange-soft: #fcf4ee;
+      --display: 'Manrope', 'Arial', sans-serif;
+      --body: 'DM Sans', 'Noto Sans Devanagari', sans-serif;
+      --mono: 'DM Mono', monospace;
+      --pad: clamp(20px, 5vw, 76px);
+      --ease: cubic-bezier(.2, .75, .2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    textarea,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    ::selection {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 4px;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .wrap {
+      width: min(1440px, 100%);
+      margin: auto;
+      padding-inline: var(--pad);
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--paper) 92%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      padding-inline: var(--pad);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      height: 34px;
+      width: 34px;
+      border-radius: 11px;
+      background: #1a3320;
+      color: #d7f06d;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-family: 'Noto Sans Devanagari', var(--body);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      letter-spacing: 0;
+    }
+
+    .brand small {
+      display: block;
+      font: 10px var(--mono);
+      letter-spacing: .05em;
+      color: var(--muted);
+      margin-top: -3px;
+    }
+
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 13px;
+      color: #4d5e50;
+    }
+
+    .navlinks a {
+      transition: color .2s;
+    }
+
+    .navlinks a:hover {
+      color: var(--green);
+    }
+
+    .navright {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill,
+    .eyebrow {
+      font: 10px var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #c2d8c6;
+      border-radius: 99px;
+      color: var(--green);
+      background: #edf6ef;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px #2f6b4526;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: .8;
+      }
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: min(810px, calc(100svh - 76px));
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: center;
+      gap: 3vw;
+      padding-block: 62px 78px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+    }
+
+    .eyebrow:before {
+      content: '';
+      width: 27px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .hero h1 {
+      font: 800 clamp(50px, 8vw, 116px)/.95 var(--display);
+      letter-spacing: -.085em;
+      margin: 28px 0 20px;
+      max-width: 770px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--green);
+    }
+
+    .hero-sub {
+      font-size: clamp(17px, 1.55vw, 21px);
+      color: #526054;
+      max-width: 52ch;
+      margin: 0 0 31px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform .25s var(--ease), background .25s, border-color .25s;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .button .arrow {
+      font-size: 16px;
+      transition: transform .2s;
+    }
+
+    .button:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .button-outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .button-outline:hover {
+      background: var(--soft);
+      border-color: var(--ink);
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 11px var(--mono);
+      color: var(--muted);
+      margin-top: 32px;
+    }
+
+    .hero-note svg {
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    /* Hero Art */
+    .hero-art {
+      height: 480px;
+      max-height: 55vw;
+      min-height: 340px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .art-orbit {
+      position: absolute;
+      border: 1px solid #cbd3c5;
+      border-radius: 50%;
+      width: min(34vw, 460px);
+      aspect-ratio: 1;
+      animation: orbit 45s linear infinite;
+    }
+
+    .art-orbit:before,
+    .art-orbit:after {
+      content: '';
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border: 1px solid var(--green);
+      background: var(--paper);
+      border-radius: 50%;
+      top: 14%;
+      left: 14%;
+    }
+
+    .art-orbit:after {
+      top: auto;
+      left: auto;
+      right: 5%;
+      bottom: 31%;
+      width: 7px;
+      height: 7px;
+      background: var(--lime-dark);
+      border: 0;
+    }
+
+    .art-sun {
+      position: absolute;
+      width: 66%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e7ecdc;
+      filter: blur(1px);
+      animation: breathe 5.5s ease-in-out infinite;
+    }
+
+    /* Hero central art card — replaces image curtain */
+    .hero-art-card {
+      width: min(78vw, 400px);
+      aspect-ratio: 1;
+      position: relative;
+      z-index: 2;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(23, 41, 30, 0.22), 0 0 0 4px #fff, 0 0 0 5px var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px;
+      animation: float 7s ease-in-out infinite;
+      gap: 10px;
+    }
+
+    .hero-art-card .lang-ring {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .hero-art-card .lang-ring span {
+      font: 11px var(--mono);
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid #c5d5c0;
+      color: #3d5440;
+      background: #eef5ec;
+    }
+
+    .hero-art-card .art-title {
+      font: 700 18px var(--display);
+      letter-spacing: -.03em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .hero-art-card .art-sub {
+      font: 11px var(--mono);
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .hero-art-card .art-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-art-card .art-stat b {
+      font: 700 28px var(--display);
+      color: var(--green);
+      letter-spacing: -.04em;
+    }
+
+    .hero-art-card .art-stat small {
+      font: 9px var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .art-tag {
+      position: absolute;
+      z-index: 3;
+      padding: 11px 14px;
+      background: var(--paper);
+      border: 1px solid #d5dbce;
+      border-radius: 7px;
+      box-shadow: 0 12px 30px #20332412;
+      font: 10px var(--mono);
+      letter-spacing: .02em;
+      animation: float 7s ease-in-out infinite;
+    }
+
+    .art-tag.top {
+      top: 12%;
+      left: -2%;
+    }
+
+    .art-tag.bottom {
+      bottom: 14%;
+      right: -2%;
+      animation-delay: -2.3s;
+    }
+
+    .art-tag b {
+      font: 600 12px var(--body);
+      display: block;
+      margin-top: 3px;
+      color: var(--green);
+    }
+
+    .art-tag .tag-top {
+      color: var(--muted);
+    }
+
+    .floating-index {
+      position: absolute;
+      right: 2%;
+      top: 7%;
+      font: 10px var(--mono);
+      color: var(--muted);
+      writing-mode: vertical-rl;
+    }
+
+    /* Ticker */
+    .ticker {
+      background: var(--ink);
+      color: #f4f3ed;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 15px 0;
+      display: flex;
+    }
+
+    .ticker-track {
+      display: flex;
+      min-width: max-content;
+      animation: marquee 34s linear infinite;
+    }
+
+    .ticker span {
+      padding: 0 25px;
+      font: 11px var(--mono);
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .ticker i {
+      font-style: normal;
+      color: var(--lime);
+      padding-left: 40px;
+    }
+
+    /* Sections */
+    .section {
+      padding-block: clamp(75px, 10vw, 130px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 440px);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+
+    .section h2 {
+      font: 700 clamp(36px, 5.5vw, 70px)/1.01 var(--display);
+      letter-spacing: -.07em;
+      margin: 14px 0 0;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 46ch;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .small-label {
+      font: 10px var(--mono);
+      letter-spacing: .11em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    /* Section 01: Ask & Interactive Explorer */
+    .ask-section {
+      background: #eaede4;
+      position: relative;
+    }
+
+    .ask-panel {
+      background: var(--paper-card);
+      border: 1px solid #d5dbcf;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      min-height: 400px;
+      box-shadow: 0 16px 45px #293c280f;
+      overflow: hidden;
+    }
+
+    .ask-main {
+      padding: clamp(24px, 4vw, 44px);
+    }
+
+    .ask-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .ask-title {
+      font: 700 17px var(--display);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-tag {
+      font: 10px var(--mono);
+      letter-spacing: .06em;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #edf6ef;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid #d2e4d5;
+      font-weight: 600;
+    }
+
+    .live-tag i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Preset selector chips */
+    .preset-section {
+      margin-bottom: 20px;
+    }
+
+    .preset-title {
+      font: 10px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-chip {
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s;
+      text-align: left;
+    }
+
+    .preset-chip:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .preset-chip.active {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    .language-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .language-row label {
+      font: 10px var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .language-row select {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fafaf7;
+      padding: 0 31px 0 11px;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .question-box {
+      width: 100%;
+      height: 110px;
+      resize: vertical;
+      min-height: 80px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfaf6;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--ink);
+      transition: border .2s, box-shadow .2s;
+    }
+
+    .question-box:focus {
+      outline: 0;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px #2f6b4518;
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .submit-row small {
+      font: 11px var(--mono);
+      color: var(--muted);
+    }
+
+    .submit-row .button {
+      min-height: 44px;
+    }
+
+    /* Results inspector */
+    .answer-inspector {
+      display: none;
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      animation: appear .3s var(--ease);
+    }
+
+    .answer-inspector.show {
+      display: block;
+    }
+
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inspector-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font: 10px var(--mono);
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #eef2eb;
+      color: #3b503e;
+      border: 1px solid #d3decb;
+    }
+
+    .badge-abstain {
+      background: #faeedb;
+      color: #8e5814;
+      border-color: #eed5b0;
+      font-weight: 600;
+    }
+
+    .badge-grounded {
+      background: #e5f5e7;
+      color: #1e6931;
+      border-color: #bce4c3;
+      font-weight: 600;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .comp-col {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fdfdfb;
+    }
+
+    .comp-col.rag-col {
+      border-color: #b7d6be;
+      background: #f7fbf8;
+    }
+
+    .comp-title {
+      font: 700 12px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .comp-title .tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #e2e8df;
+      color: #4b5a4d;
+    }
+
+    .rag-col .comp-title {
+      color: var(--green);
+    }
+
+    .rag-col .comp-title .tag {
+      background: #d7f06d;
+      color: #1f3815;
+      font-weight: 600;
+    }
+
+    .comp-body {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #27372b;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Retrieved evidence accordion */
+    .evidence-block {
+      background: #f9faf7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .evidence-header {
+      font: 600 11px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .evidence-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: #49574b;
+    }
+
+    .evidence-item {
+      padding: 10px 12px;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #e1e5dc;
+      line-height: 1.5;
+    }
+
+    .evidence-item b {
+      display: inline-block;
+      font: 10px var(--mono);
+      color: var(--green);
+      background: #edf6ef;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 6px;
+    }
+
+    /* Reference ground truth */
+    .reference-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #f5f4ed;
+      border-left: 3px solid #8e9c85;
+      font-size: 12px;
+      color: #4e594d;
+    }
+
+    .reference-box strong {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      display: block;
+      margin-bottom: 3px;
+      color: #354234;
+    }
+
+    /* Ask side */
+    .ask-side {
+      border-left: 1px solid var(--line);
+      padding: 30px 24px;
+      background: #f4f6ee;
+    }
+
+    .side-label {
+      font: 10px var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .language-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .lang-chip {
+      border: 1px solid #cbd3c5;
+      border-radius: 99px;
+      padding: 6px 10px;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+
+    .lang-chip:hover,
+    .lang-chip.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .aside-rule {
+      height: 1px;
+      background: var(--line);
+      margin: 22px 0 18px;
+    }
+
+    .checkpoint-card {
+      background: white;
+      border: 1px solid #d5dbcf;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .checkpoint-title {
+      font: 700 11px var(--mono);
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .checkpoint-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #e6e9e1;
+      color: #4e5a4f;
+    }
+
+    .checkpoint-row:last-child {
+      border-bottom: 0;
+    }
+
+    .safety-note {
+      font-size: 12px;
+      color: #657166;
+      line-height: 1.55;
+    }
+
+    .safety-note b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Workflow Cards */
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--ink);
+    }
+
+    .flow-card {
+      min-height: 250px;
+      padding: 18px 22px 25px 0;
+      border-right: 1px solid var(--line);
+      position: relative;
+      transition: background .25s, padding .25s;
+    }
+
+    .flow-card+.flow-card {
+      padding-left: 22px;
+    }
+
+    .flow-card:last-child {
+      border-right: 0;
+    }
+
+    .flow-card:hover {
+      background: #eef0e8;
+      padding-top: 24px;
+    }
+
+    .flow-num {
+      font: 11px var(--mono);
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    .flow-icon {
+      width: 42px;
+      height: 42px;
+      border: 1px solid #bec9b8;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin: 30px 0 18px;
+      color: var(--green);
+    }
+
+    .flow-card h3 {
+      font: 700 18px var(--display);
+      letter-spacing: -.04em;
+      margin: 0 0 8px;
+    }
+
+    .flow-card p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 29ch;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .flow-card small {
+      display: inline-block;
+      font: 9px var(--mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: #275234;
+      background: #d6e8d8;
+      border-radius: 3px;
+      padding: 4px 7px;
+      margin-top: 17px;
+      font-weight: 600;
+    }
+
+    /* Section 03: Research Results */
+    .research {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .research .small-label {
+      color: var(--lime);
+    }
+
+    .research .section-intro {
+      color: #bdc8bd;
+    }
+
+    .research .section-head {
+      margin-bottom: 38px;
+    }
+
+    .research-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .research-card {
+      border: 1px solid #3d5241;
+      background: #1e3325;
+      border-radius: 10px;
+      padding: 24px 26px;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .25s, transform .25s;
+    }
+
+    .research-card:hover {
+      border-color: #799a77;
+      transform: translateY(-2px);
+    }
+
+    .research-card .card-no {
+      font: 10px var(--mono);
+      color: var(--lime);
+      letter-spacing: .08em;
+    }
+
+    .research-card h3 {
+      font: 700 21px var(--display);
+      letter-spacing: -.04em;
+      margin: 20px 0 8px;
+    }
+
+    .research-card p {
+      font-size: 13px;
+      color: #bac5b9;
+      max-width: 54ch;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .research-card .status-tag {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font: 9px var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .tag-completed {
+      background: #d7f06d;
+      color: #17291e;
+    }
+
+    .tag-tuned {
+      background: #2f6b45;
+      color: #eaf5eb;
+      border: 1px solid #578c6b;
+    }
+
+    .tag-review {
+      background: #eed5b0;
+      color: #5a3508;
+    }
+
+    /* Metric stats grid */
+    .metric-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #2e4533;
+    }
+
+    .metric-grid.four-col {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .metric-item b {
+      display: block;
+      font: 700 clamp(20px, 2.2vw, 26px) var(--display);
+      color: #f4f3ed;
+      letter-spacing: -.03em;
+    }
+
+    .metric-item b.highlight {
+      color: var(--lime);
+    }
+
+    .metric-item small {
+      display: block;
+      font: 9px var(--mono);
+      color: #9eb19c;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-top: 2px;
+    }
+
+    .metric-subtext {
+      margin-top: 12px;
+      font: 11px var(--mono);
+      color: #8da48c;
+      line-height: 1.4;
+    }
+
+    /* Comparison Table */
+    .results-table-card {
+      grid-column: 1 / -1;
+      background: #1a2c20;
+      border: 1px solid #3c5440;
+      border-radius: 10px;
+      padding: 24px 26px;
+      overflow-x: auto;
+    }
+
+    .results-table-card h3 {
+      font: 700 18px var(--display);
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .results-table-card p {
+      font-size: 12px;
+      color: #9eb39c;
+      margin: 0 0 18px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .res-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .res-table th {
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #9fb39e;
+      padding: 10px 12px;
+      border-bottom: 1px solid #334937;
+    }
+
+    .res-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #283d2d;
+      color: #dbe4da;
+    }
+
+    .res-table tr.highlight-row {
+      background: #243d2c;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .res-table tr.highlight-row td:first-child {
+      color: var(--lime);
+    }
+
+    .badge-gain {
+      font: 10px var(--mono);
+      background: #2b5638;
+      color: var(--lime);
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-left: 6px;
+    }
+
+    .research-foot {
+      font-size: 12px;
+      color: #b5c0b3;
+      margin-top: 28px;
+      max-width: 90ch;
+      line-height: 1.6;
+    }
+
+    .research-foot a {
+      color: var(--lime);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Section 04: Methods & Architecture */
+    .methods-layout {
+      display: grid;
+      grid-template-columns: .72fr 1.28fr;
+      gap: 70px;
+    }
+
+    .method-lede {
+      font-size: clamp(20px, 2.4vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -.04em;
+      max-width: 21ch;
+      margin: 0;
+    }
+
+    .model-stack {
+      border-top: 1px solid var(--ink);
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      gap: 22px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .model-row .key {
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--muted);
+    }
+
+    .model-row strong {
+      font: 600 14px var(--body);
+    }
+
+    .model-row small {
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .model-row .badge {
+      border: 1px solid #ccd4c7;
+      border-radius: 4px;
+      padding: 4px 8px;
+      color: #526155;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .model-row .badge.active {
+      background: #edf6ef;
+      color: var(--green);
+      border-color: #b5d5be;
+      font-weight: 600;
+    }
+
+    .languages {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .languages span {
+      font-size: 11px;
+      border: 1px solid var(--line);
+      padding: 5px 9px;
+      border-radius: 99px;
+      color: #5e6c60;
+      background: #fafaf7;
+    }
+
+    .method-note {
+      margin-top: 24px;
+      font-size: 12px;
+      max-width: 68ch;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Section 05: Scope & Integrity */
+    .integrity {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 55px;
+      align-items: start;
+    }
+
+    .integrity h2 {
+      font: 700 clamp(34px, 5vw, 61px)/1.02 var(--display);
+      letter-spacing: -.07em;
+      margin: 15px 0 0;
+    }
+
+    .integrity-copy {
+      border-left: 1px solid var(--line);
+      padding-left: 25px;
+      color: #58655a;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .integrity-copy p {
+      margin: 0 0 15px;
+    }
+
+    .integrity-copy strong {
+      color: var(--ink);
+    }
+
+    .integrity-links {
+      display: flex;
+      gap: 18px;
+      margin-top: 21px;
+      flex-wrap: wrap;
+    }
+
+    .integrity-links a {
+      font-size: 12px;
+      color: var(--green);
+      border-bottom: 1px solid #a9bca6;
+      padding-bottom: 3px;
+    }
+
+    /* Footer */
+    footer {
+      padding-block: 28px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      font: 700 13px var(--display);
+      letter-spacing: -.03em;
+    }
+
+    .footer-copy,
+    .footer-version {
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .footer-version {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .footer-version i {
+      display: block;
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    /* Animation utility */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .65s var(--ease), transform .65s var(--ease);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .stagger>* {
+      transition-delay: calc(var(--i, 0) * 65ms);
+    }
+
+    @keyframes marquee {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes orbit {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        transform: scale(.97);
+        opacity: .75;
+      }
+
+      50% {
+        transform: scale(1.04);
+        opacity: 1;
+      }
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero {
+        grid-template-columns: 1fr .85fr;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-grid.four-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .hero-art {
+        height: 380px;
+      }
+
+      .art-orbit {
+        width: 50vw;
+      }
+
+      .ask-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .ask-side {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .workflow {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flow-card:nth-child(2) {
+        border-right: 0;
+      }
+
+      .flow-card:nth-child(3) {
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+      }
+
+      .flow-card:nth-child(4) {
+        border-top: 1px solid var(--line);
+      }
+
+      .research-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .methods-layout {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --pad: 20px;
+      }
+
+      .topbar {
+        height: 66px;
+      }
+
+      .navlinks {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        right: 0;
+        padding: 15px var(--pad) 21px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .navlinks.open {
+        display: flex;
+      }
+
+      .navlinks a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .menu-toggle {
+        display: grid;
+        place-items: center;
+      }
+
+      .hero h1 {
+        font-size: clamp(48px, 13vw, 76px);
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .button,
+      .hero-actions .button-outline {
+        width: 100%;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .metric-grid.four-col {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="IndicRAG-QA home">
+      <span class="brand-mark" aria-hidden="true">इ</span>
+      <span>INDICRAG-QA <small>ICAR MULTILINGUAL RAG · NLP RESEARCH</small></span>
+    </a>
+    <nav class="navlinks" id="navlinks" aria-label="Main navigation">
+      <a href="#ask">Live Inspector</a>
+      <a href="#approach">Pipeline</a>
+      <a href="#research">Empirical Results</a>
+      <a href="#methods">Model Architecture</a>
+      <a href="#about">Integrity &amp; Scope</a>
+    </nav>
+    <div class="navright">
+      <span class="status-pill" title="BGE-M3 fine-tuned + BM25 Hybrid · ICAR Kharif 2025 Indexed">
+        <i class="status-dot"></i> ICAR Indexed · E5-FT + BGE-M3 + BM25
+      </span>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">Evidence-Grounded Multilingual Agricultural RAG · NLP Research Project</div>
+        <h1>Answers<br>grounded in<br><em>evidence.</em></h1>
+        <p class="hero-sub">Retrieval-augmented generation connecting agricultural inquiries across 6 Indic languages
+          (English, Hindi, Bengali, Marathi, Tamil, Telugu) with fine-tuned E5 embeddings, BGE-M3 dense vectors, BM25
+          lexical search, and verified ICAR page citations.</p>
+        <div class="hero-actions">
+          <a class="button" href="#ask">Explore Model Predictions <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="#research">View Evaluation Metrics</a>
+        </div>
+        <div class="hero-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.8 7.5-9.5V6L12 3Z" />
+            <path d="M12 8v5m0 3h.01" />
+          </svg>
+          Academic NLP Evaluation · Evidence Corpus: ICAR Kharif Agro-Advisories 2025 · 1,315 Indexed Passages
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="IndicRAG-QA multilingual retrieval system overview">
+        <div class="art-orbit"></div>
+        <div class="art-sun"></div>
+
+        <!-- Central Art Card -->
+        <div class="hero-art-card">
+          <div class="lang-ring">
+            <span>English</span>
+            <span>हिन्दी</span>
+            <span>বাংলা</span>
+            <span>मराठी</span>
+            <span>தமிழ்</span>
+            <span>తెలుగు</span>
+          </div>
+          <p class="art-title">IndicRAG-QA</p>
+          <p class="art-sub">Multilingual Agricultural QA</p>
+          <div class="art-stat">
+            <b>18.6%</b>
+            <small>Best MRR · E5-FT</small>
+          </div>
+        </div>
+
+        <div class="art-tag top">
+          <span class="tag-top">BEST RETRIEVER</span>
+          <b>E5 Fine-tuned + BGE-M3</b>
+        </div>
+        <div class="art-tag bottom">
+          <span class="tag-top">GENERATOR</span>
+          <b>Qwen2.5-3B + QLoRA · 6 Languages</b>
+        </div>
+        <span class="floating-index">ICAR KHARIF 2025</span>
+      </div>
+    </section>
+
+    <!-- Ticker -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>ICAR KHARIF AGRO-ADVISORIES 2025</span>
+        <i>★</i>
+        <span>E5 FINE-TUNED DENSE EMBEDDINGS</span>
+        <i>★</i>
+        <span>BAAI/BGE-M3 MULTILINGUAL</span>
+        <i>★</i>
+        <span>BM25 LEXICAL SEARCH</span>
+        <i>★</i>
+        <span>QWEN2.5-3B QLORA ADAPTER</span>
+        <i>★</i>
+        <span>6 INDIC LANGUAGES: EN · HI · BN · MR · TA · TE</span>
+        <i>★</i>
+        <span>MRR@10: 0.186 (E5-FT) · RECALL@5: 26.3%</span>
+        <i>★</i>
+        <span>BGE RERANKER V2-M3 · mDeBERTa NLI VERIFICATION</span>
+        <i>★</i>
+        <span>1,315 INDEXED PASSAGES · PyMuPDF + OCR</span>
+        <i>★</i>
+      </div>
+      <div class="ticker-track" aria-hidden="true">
+        <span>ICAR KHARIF AGRO-ADVISORIES 2025</span>
+        <i>★</i>
+        <span>E5 FINE-TUNED DENSE EMBEDDINGS</span>
+        <i>★</i>
+        <span>BAAI/BGE-M3 MULTILINGUAL</span>
+        <i>★</i>
+        <span>BM25 LEXICAL SEARCH</span>
+        <i>★</i>
+        <span>QWEN2.5-3B QLORA ADAPTER</span>
+        <i>★</i>
+        <span>6 INDIC LANGUAGES: EN · HI · BN · MR · TA · TE</span>
+        <i>★</i>
+        <span>MRR@10: 0.186 (E5-FT) · RECALL@5: 26.3%</span>
+        <i>★</i>
+        <span>BGE RERANKER V2-M3 · mDeBERTa NLI VERIFICATION</span>
+        <i>★</i>
+        <span>1,315 INDEXED PASSAGES · PyMuPDF + OCR</span>
+        <i>★</i>
+      </div>
+    </div>
+
+    <!-- Section 01: Interactive Question & Evidence Inspector -->
+    <section class="section ask-section" id="ask">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <div class="small-label">01 / Interactive Model Inspector</div>
+            <h2>Inspect answers &amp;<br>supporting passages.</h2>
+          </div>
+          <p class="section-intro">Explore test set questions with model-generated answers. Compare Direct LLM
+            (Qwen2.5-3B) responses against Retrieval-Augmented Generation with verified ICAR page citations and
+            safe abstentions.
+          </p>
+        </div>
+
+        <div class="ask-panel reveal">
+          <div class="ask-main">
+            <div class="ask-topline">
+              <div class="ask-title">
+                Agricultural Inquiry
+              </div>
+              <div class="live-tag">
+                <i></i> ICAR Evidence Corpus Loaded
+              </div>
+            </div>
+
+            <!-- Pre-loaded question chips from evaluation data -->
+            <div class="preset-section">
+              <div class="preset-title">Select sample inquiry to inspect:</div>
+              <div class="preset-chips" id="presetChips">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <div class="language-row">
+              <label for="language">Query Language / Script Form</label>
+              <select id="language" aria-label="Choose question language or script form">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी · Hindi</option>
+                <option value="bn">বাংলা · Bengali</option>
+                <option value="mr">मराठी · Marathi</option>
+                <option value="ta">தமிழ் · Tamil</option>
+                <option value="te">తెలుగు · Telugu</option>
+                <option value="code_mixed">Code-mixed / Romanized</option>
+              </select>
+            </div>
+
+            <label class="sr-only" for="question">Your agricultural question</label>
+            <textarea class="question-box" id="question" maxlength="800"
+              placeholder="Select a preset query above or enter an agricultural question to inspect direct generation vs RAG grounded responses…"></textarea>
+
+            <div class="submit-row">
+              <small id="charCount">0 / 800 characters</small>
+              <button class="button" id="askButton" type="button">
+                Run Model Inspection <span class="arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <!-- Inspector Panel -->
+            <div class="answer-inspector" id="answerInspector">
+              <div class="inspector-head">
+                <div class="inspector-badges" id="inspectorBadges">
+                  <!-- Badges injected by JS -->
+                </div>
+                <div style="font: 11px var(--mono); color: var(--muted);" id="inspectorSim"></div>
+              </div>
+
+              <!-- Side-by-side comparison -->
+              <div class="comparison-grid">
+                <div class="comp-col">
+                  <div class="comp-title">
+                    <span>Direct Baseline (No RAG)</span>
+                    <span class="tag">Qwen2.5-3B Without Retrieval</span>
+                  </div>
+                  <div class="comp-body" id="directOutput"></div>
+                </div>
+                <div class="comp-col rag-col">
+                  <div class="comp-title">
+                    <span>IndicRAG-QA Grounded Response</span>
+                    <span class="tag">E5-FT + BGE-M3 + BM25 + Citations</span>
+                  </div>
+                  <div class="comp-body" id="ragOutput"></div>
+                </div>
+              </div>
+
+              <!-- Reference ground truth -->
+              <div class="reference-box" id="referenceBox">
+                <strong>Ground Truth Advisory (ICAR Kharif Expert Gold Reference)</strong>
+                <span id="referenceText"></span>
+              </div>
+
+              <!-- Evidence accordion -->
+              <div class="evidence-block" id="evidenceBlock">
+                <div class="evidence-header" id="evidenceToggle">
+                  <span>Retrieved Passages &amp; Evidence Grounding (<span id="evidenceCount">0</span> passages)</span>
+                  <span style="font-size: 14px;">▼</span>
+                </div>
+                <div class="evidence-list" id="evidenceList">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aside sidebar -->
+          <aside class="ask-side">
+            <p class="side-label">Active Model Pipeline</p>
+            <div class="checkpoint-card">
+              <div class="checkpoint-title">
+                <span>IndicRAG-QA v1</span>
+                <span style="color: var(--green);">Active</span>
+              </div>
+              <div class="checkpoint-row"><span>Dense Retriever</span><b>E5-FT (fine-tuned)</b></div>
+              <div class="checkpoint-row"><span>Dense Baseline</span><b>BAAI/bge-m3 (768-d)</b></div>
+              <div class="checkpoint-row"><span>Sparse Engine</span><b>BM25 (rank-bm25)</b></div>
+              <div class="checkpoint-row"><span>Rank Fusion</span><b>Hybrid (α = 0.5)</b></div>
+              <div class="checkpoint-row"><span>Reranker</span><b>BGE-Reranker-v2-m3</b></div>
+              <div class="checkpoint-row"><span>NLI Verifier</span><b>mDeBERTa-v3 (τ=0.70)</b></div>
+              <div class="checkpoint-row"><span>Generator</span><b>Qwen2.5-3B + QLoRA</b></div>
+              <div class="checkpoint-row"><span>Corpus Chunks</span><b>1,315 ICAR Passages</b></div>
+            </div>
+
+            <p class="side-label">Language Coverage</p>
+            <div class="language-cloud">
+              <button class="lang-chip active" type="button" data-language="en">English</button>
+              <button class="lang-chip" type="button" data-language="hi">हिन्दी</button>
+              <button class="lang-chip" type="button" data-language="bn">বাংলা</button>
+              <button class="lang-chip" type="button" data-language="mr">मराठी</button>
+              <button class="lang-chip" type="button" data-language="ta">தமிழ்</button>
+              <button class="lang-chip" type="button" data-language="te">తెలుగు</button>
+              <button class="lang-chip" type="button" data-language="code_mixed">Code-mixed</button>
+            </div>
+
+            <div class="aside-rule"></div>
+            <p class="safety-note">
+              <b>Retrieval-Grounded By Design:</b> The IndicRAG pipeline retrieves top-<em>k</em>=5 passages,
+              applies NLI verification (mDeBERTa, threshold 0.70), and constrains generation to cite
+              <code>[source, p. N]</code> from the ICAR corpus. No live pesticide or dosage advice is emitted without
+              a verified passage.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: Research Workflow / Pipeline -->
+    <section class="section wrap" id="approach">
+      <div class="section-head reveal">
+        <div>
+          <div class="small-label">02 / Technical Architecture</div>
+          <h2>From inquiry<br>to verified evidence.</h2>
+        </div>
+        <p class="section-intro">A four-stage pipeline integrating multilingual semantic representation, hybrid
+          candidate fusion, NLI-verified grounded generation, and strict citation tracking.</p>
+      </div>
+      <div class="workflow stagger">
+        <article class="flow-card reveal" style="--i:0">
+          <span class="flow-num">01 — CORPUS INGESTION</span>
+          <div class="flow-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" />
+              <path d="M4 18a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10.5h6" />
+            </svg>
+          </div>
+          <h3>ICAR Advisory Indexing</h3>
+          <p>Extracted ICAR Kharif 2025 English &amp; regional PDFs with PyMuPDF + Tesseract OCR into 180-word chunks
+            with 35-word overlap.</p>
+          <small>1,315 indexed passages · 6 languages</small>
+        </article>
+        <article class="flow-card reveal" style="--i:1">
+          <span class="flow-num">02 — HYBRID RETRIEVAL</span>
+          <div class="flow-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 5 5M8 10.5h5.5M10.75 7.75v5.5" />
+            </svg>
+          </div>
+          <h3>Dense + Sparse Fusion</h3>
+          <p>Combines fine-tuned E5 / BGE-M3 dense embeddings with BM25 lexical matching. Optional BGE reranker
+            for top-k precision boost.</p>
+          <small>E5-FT MRR@10: 0.186 · Recall@5: 26.3%</small>
+        </article>
+        <article class="flow-card reveal" style="--i:2">
+          <span class="flow-num">03 — NLI VERIFICATION</span>
+          <div class="flow-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 5h16v11H9l-5 4V5Z" />
+              <path d="M8 9h8M8 12h5" />
+            </svg>
+          </div>
+          <h3>Evidence Gate</h3>
+          <p>mDeBERTa-v3 NLI model scores entailment of each sentence against retrieved passages. Gate
+            threshold τ=0.70 blocks ungrounded claims.</p>
+          <small>mDeBERTa-v3-base-mnli-xnli</small>
+        </article>
+        <article class="flow-card reveal" style="--i:3">
+          <span class="flow-num">04 — GROUNDED GENERATION</span>
+          <div class="flow-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 19V5m0 14h17" />
+              <path d="m7 15 4-4 3 2 6-7" />
+              <path d="M16 6h4v4" />
+            </svg>
+          </div>
+          <h3>QLoRA Fine-tuned LLM</h3>
+          <p>Qwen2.5-3B with QLoRA adapter trained on ICAR + auxiliary data. Constrained to cite
+            [source, p. N] inline and emit correct answerability tokens.</p>
+          <small>Top-k=5 · Temperature 0 · Max 160 tokens</small>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 03: Empirical Research Results -->
+    <section class="section research" id="research">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <div class="small-label">03 / Empirical Findings</div>
+            <h2>Evaluation metrics &amp;<br>benchmark results.</h2>
+          </div>
+          <p class="section-intro">Results calculated over the IndicRAG evaluation framework using ICAR Kharif 2025
+            evidence corpus across 6 languages and multiple retrieval ablations.</p>
+        </div>
+
+        <div class="research-grid stagger">
+          <!-- Card A: Retrieval Performance -->
+          <article class="research-card reveal" style="--i:0">
+            <span class="card-no">A / RETRIEVAL QUALITY · BEST MODEL</span>
+            <span class="status-tag tag-completed">E5 Fine-tuned</span>
+            <h3>Dense Retrieval Benchmark</h3>
+            <p>Fine-tuned multilingual-E5-base outperforms all single-modality baselines across MRR and Recall@5.</p>
+            <div class="metric-grid">
+              <div class="metric-item">
+                <b class="highlight">0.186</b>
+                <small>MRR @ 10</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">26.3%</b>
+                <small>Recall @ 5</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">0.184</b>
+                <small>MRR w/ Reranker</small>
+              </div>
+            </div>
+            <div class="metric-subtext">Fine-tuned E5 with QLoRA contrastive training surpasses BGE-M3 (MRR 0.155) and
+              BM25 (MRR 0.103) on the ICAR validation split.</div>
+          </article>
+
+          <!-- Card B: BGE-M3 vs BM25 Comparison -->
+          <article class="research-card reveal" style="--i:1">
+            <span class="card-no">B / RETRIEVAL ABLATION · BASELINES</span>
+            <span class="status-tag tag-tuned">Benchmarked</span>
+            <h3>Retriever Comparison</h3>
+            <p>BGE-M3 multilingual dense encoder outperforms BM25 and MiniLM lexical baselines on Indic queries.</p>
+            <div class="metric-grid">
+              <div class="metric-item">
+                <b class="highlight">0.155</b>
+                <small>BGE-M3 MRR@10</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">0.103</b>
+                <small>BM25 MRR@10</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">0.055</b>
+                <small>MiniLM MRR@10</small>
+              </div>
+            </div>
+            <div class="metric-subtext">MuRIL (0.018) and IndicBERT (0.006) lag significantly — not retrieval-adapted.
+              Hybrid E5-FT+BM25 MRR: 0.128.</div>
+          </article>
+
+          <!-- Card C: Corpus & Data -->
+          <article class="research-card reveal" style="--i:2">
+            <span class="card-no">C / CORPUS &amp; DATASET STATS</span>
+            <span class="status-tag tag-completed">Processed</span>
+            <h3>Evidence Corpus Scale</h3>
+            <p>Multilingual ICAR Kharif 2025 PDF extraction across 6 Indic languages with PyMuPDF + Tesseract OCR.</p>
+            <div class="metric-grid">
+              <div class="metric-item">
+                <b class="highlight">1,315</b>
+                <small>Total Passages</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">960</b>
+                <small>English Passages</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">203</b>
+                <small>Hindi Passages</small>
+              </div>
+            </div>
+            <div class="metric-subtext">+1,800 auxiliary contrastive training samples from Indic-RAG-Suite · 6,098
+              IndicQA diagnostic rows · 4,986 KCC question patterns.</div>
+          </article>
+
+          <!-- Card D: System Config & LLM -->
+          <article class="research-card reveal" style="--i:3">
+            <span class="card-no">D / SYSTEM &amp; GENERATION CONFIG</span>
+            <span class="status-tag tag-review">Benchmarked</span>
+            <h3>Generator &amp; Verifier Stack</h3>
+            <p>Qwen2.5-3B with QLoRA at 4-bit quantization fits within 4 GB VRAM budget for the RTX 2050 test machine.
+            </p>
+            <div class="metric-grid">
+              <div class="metric-item">
+                <b class="highlight">3B</b>
+                <small>Params (Qwen LLM)</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">4 GB</b>
+                <small>VRAM (RTX 2050)</small>
+              </div>
+              <div class="metric-item">
+                <b class="highlight">0.70</b>
+                <small>NLI Gate τ</small>
+              </div>
+            </div>
+            <div class="metric-subtext">Qwen2.5-7B requires ~5.5 GB (exceeds budget). Gemma-3-4B compatible.
+              CPU inference supported but significantly slower.</div>
+          </article>
+
+          <!-- Full Retrieval System Benchmark Table -->
+          <div class="results-table-card reveal">
+            <h3>
+              <span>Retriever Benchmark: Validation MRR &amp; Recall@5 Ablation</span>
+              <span style="font: 11px var(--mono); color: var(--lime);">Source: results/retrieval_selection.json</span>
+            </h3>
+            <p>Empirical breakdown across all retrieval methods on ICAR validation split.</p>
+            <div class="table-container">
+              <table class="res-table">
+                <thead>
+                  <tr>
+                    <th>Retrieval Method</th>
+                    <th>MRR @ 10</th>
+                    <th>Recall @ 5</th>
+                    <th>vs. BM25 Baseline</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>TF-IDF (char n-gram)</strong></td>
+                    <td>0.0729</td>
+                    <td>10.98%</td>
+                    <td><span style="color:#9eb39c">−29.3%</span></td>
+                    <td>Lexical baseline, no multilingual support</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BM25 (rank-bm25)</strong></td>
+                    <td>0.1032</td>
+                    <td>13.87%</td>
+                    <td>—</td>
+                    <td>Sparse lexical baseline</td>
+                  </tr>
+                  <tr>
+                    <td><strong>MiniLM (multilingual)</strong></td>
+                    <td>0.0551</td>
+                    <td>6.65%</td>
+                    <td><span style="color:#9eb39c">−46.6%</span></td>
+                    <td>Not retrieval-adapted, small model</td>
+                  </tr>
+                  <tr>
+                    <td><strong>MuRIL (Google)</strong></td>
+                    <td>0.0182</td>
+                    <td>2.60%</td>
+                    <td><span style="color:#9eb39c">−82.4%</span></td>
+                    <td>Classification-tuned, weak retriever</td>
+                  </tr>
+                  <tr>
+                    <td><strong>IndicBERT (ai4bharat)</strong></td>
+                    <td>0.0058</td>
+                    <td>0.58%</td>
+                    <td><span style="color:#9eb39c">−94.4%</span></td>
+                    <td>Not retrieval-adapted</td>
+                  </tr>
+                  <tr>
+                    <td><strong>E5-base (multilingual)</strong></td>
+                    <td>0.0865</td>
+                    <td>11.27%</td>
+                    <td><span class="badge-gain">−16.2%</span></td>
+                    <td>Dense baseline, no fine-tuning</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BGE-M3 (BAAI)</strong></td>
+                    <td>0.1550</td>
+                    <td>19.94%</td>
+                    <td><span class="badge-gain">+50.2%</span></td>
+                    <td>Strong multilingual dense encoder</td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td><strong>E5 Fine-tuned (ours)</strong></td>
+                    <td>0.1865</td>
+                    <td>26.30%</td>
+                    <td><span class="badge-gain">+80.7%</span></td>
+                    <td>Best single retriever · contrastive fine-tuning</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hybrid E5 + BM25</strong></td>
+                    <td>0.1086</td>
+                    <td>15.03%</td>
+                    <td><span class="badge-gain">+5.3%</span></td>
+                    <td>α=0.5 score fusion</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hybrid E5-FT + BM25</strong></td>
+                    <td>0.1281</td>
+                    <td>16.47%</td>
+                    <td><span class="badge-gain">+24.1%</span></td>
+                    <td>Fine-tuned + BM25 hybrid</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hybrid E5-FT + BM25 + Rerank</strong></td>
+                    <td>0.1841</td>
+                    <td>23.70%</td>
+                    <td><span class="badge-gain">+78.4%</span></td>
+                    <td>BGE-Reranker-v2-m3 reranking applied</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <p class="research-foot">
+          Evaluations use a held-out ICAR validation split; test results are recorded but not used for automatic
+          retriever selection. The fine-tuned E5 model uses contrastive training with reviewed ICAR positives and
+          Indic-RAG-Suite auxiliary negatives. Hybrid fusion combines normalized dense and sparse scores at α=0.5.
+          Artifact logs: <a href="results/retrieval_selection.json">retrieval_selection.json</a>,
+          <a href="results/pipeline_report.json">pipeline_report.json</a>,
+          <a href="Evaluation_Metrics_and_Plots.ipynb">Evaluation_Metrics_and_Plots.ipynb</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 04: Methods & Architecture -->
+    <section class="section wrap" id="methods">
+      <div class="methods-layout reveal">
+        <div>
+          <div class="small-label">04 / Experiment Configuration</div>
+          <p class="method-lede">Multilingual representation learning with hybrid rank fusion and NLI-verified
+            generation.</p>
+        </div>
+        <div>
+          <div class="model-stack">
+            <div class="model-row">
+              <span class="key">Dense Embedding (FT)</span>
+              <strong>intfloat/multilingual-e5-base (fine-tuned)</strong>
+              <span class="badge active">Best MRR 0.186</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Dense Baseline</span>
+              <strong>BAAI/bge-m3</strong>
+              <span class="badge active">768-dim Vector</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Sparse Lexical</span>
+              <strong>rank-bm25 (BM25Okapi)</strong>
+              <span class="badge">Inverted Index</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Rank Fusion</span>
+              <strong>Hybrid Dense + BM25 (α = 0.5)</strong>
+              <span class="badge active">Hybrid Score</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Reranker</span>
+              <strong>BAAI/bge-reranker-v2-m3</strong>
+              <span class="badge">Cross-encoder</span>
+            </div>
+            <div class="model-row">
+              <span class="key">NLI Verifier</span>
+              <strong>MoritzLaurer/mDeBERTa-v3-base-mnli-xnli</strong>
+              <span class="badge active">τ = 0.70</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Evidence Corpus</span>
+              <strong>ICAR Kharif Agro-Advisories 2025</strong>
+              <span class="badge">1,315 chunks</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Chunking Strategy</span>
+              <strong>180 words with 35-word overlap · PyMuPDF + Tesseract</strong>
+              <span class="badge">6 languages</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Generator Model</span>
+              <strong>Qwen/Qwen2.5-3B-Instruct + QLoRA</strong>
+              <span class="badge">4-bit quant · T=0</span>
+            </div>
+            <div class="model-row">
+              <span class="key">Top-K / Max Tokens</span>
+              <strong>Top-k = 5 candidates · 160 new tokens</strong>
+              <span class="badge active">Embedding batch 8</span>
+            </div>
+          </div>
+          <div class="languages" aria-label="Supported Languages">
+            <span>English (en)</span>
+            <span>हिन्दी (hi)</span>
+            <span>বাংলা (bn)</span>
+            <span>मराठी (mr)</span>
+            <span>தமிழ் (ta)</span>
+            <span>తెలుగు (te)</span>
+            <span>Code-mixed</span>
+          </div>
+          <p class="method-note">
+            The pipeline enforces grounded generation: answers must cite page indices <code>[source, p. N]</code>
+            directly from retrieved ICAR context. mDeBERTa-v3 NLI verification (threshold 0.70) gates each
+            generated sentence against the retrieved passage pool before returning the response.
+            Prevents hallucinations on pesticide dosages, fertilizer rates, and crop chemical timings.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Scope & Ethics -->
+    <section class="section wrap" id="about">
+      <div class="integrity reveal">
+        <div>
+          <div class="small-label">05 / Scope &amp; Safety Care</div>
+          <h2>Scientific transparency<br>and safety guardrails.</h2>
+        </div>
+        <div class="integrity-copy">
+          <p>
+            <strong>Academic Research System:</strong> This interface and pipeline are developed strictly for Natural
+            Language Processing research in multilingual retrieval and evidence grounding for a 5th Semester NLP
+            project.
+          </p>
+          <p>
+            <strong>Agricultural Disclaimer:</strong> The reference advisory notes and generated responses must not be
+            utilized as operational agricultural advice. Do not apply chemical pesticides, herbicides, or crop
+            treatments based solely on model generation without verification from certified local Krishi Vigyan Kendra
+            (KVK) or agricultural extension officers.
+          </p>
+          <p>
+            <strong>License &amp; Attribution:</strong> Evidence documents are based on ICAR Kharif Agro-Advisories 2025
+            (Government of India, GODL-India). KCC question patterns sourced from data.gov.in. External benchmark:
+            Indic-KCC-Agri-Advisory-Benchmark (SthāNika AI). No fabricated scores — all metrics generated from
+            actual pipeline runs.
+          </p>
+          <p>
+            <strong>Model Limitations:</strong> Qwen2.5-3B QLoRA is constrained by VRAM (4 GB RTX 2050). NLI
+            verification may be inaccurate on code-mixed or low-resource Indic text. No live weather data or
+            dynamic subsidy schemes.
+          </p>
+          <div class="integrity-links">
+            <a href="#ask">Inspect model predictions ↑</a>
+            <a href="#research">Review empirical metrics ↑</a>
+            <a href="Evaluation_Metrics_and_Plots.ipynb">Open Evaluation Notebook ↑</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span class="footer-brand">INDICRAG-QA / ICAR MULTILINGUAL RAG</span>
+      <span class="footer-copy">Evidence-Grounded Agricultural Question Answering · 6 Indic Languages · NLP
+        Research</span>
+      <span class="footer-version">
+        <i></i> E5-FT + BGE-M3 + BM25 Evaluated
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    // Navigation toggle
+    const nav = document.getElementById('navlinks');
+    const menu = document.getElementById('menuToggle');
+    menu.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    });
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      nav.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+    }));
+
+    // Intersection observer for reveal animations
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Sample predictions from actual IndicRAG-QA evaluation data
+    const samplePredictions = [
+      {
+        "id": "7d8c778f02478b371533",
+        "question": "For a rain-fed area, when should the farmer sow the crop?",
+        "query_type": "Agronomy / Sowing Timing",
+        "language": "en",
+        "script_form": "native",
+        "reference": "For rain-fed areas, it is desirable to sow the crop as soon as adequate amount of soil moisture has been built up to ensure germination and establishment of proper plant stand. [ICAR Kharif 2025, p. 272]",
+        "prediction_direct": "For a rain-fed area, farmers typically sow their crops during the rainy season or immediately after the monsoon season to ensure adequate moisture for seed germination and early plant growth. The exact timing can vary based on local climate patterns, but generally planting occurs shortly after the last frost of winter.",
+        "prediction_rag": "<<ANSWERABLE>> Based on ICAR Kharif 2025 advisories:\n\n• For rain-fed areas which entirely lack irrigation facilities, it is desirable to sow the crop as soon as adequate amount of soil moisture has been built up to ensure germination and establishment of proper plant stand. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 272]\n\n• In irrigated area, it is most desirable to complete sowings 10-15 days before the onset of rain. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 272]",
+        "contexts": [
+          "[icar_kharif_en:p272] For rain-fed areas, which entirely lack irrigation facilities, it will be desirable to sow the crop as soon as adequate amount of soil moisture has been built up to ensure germination and establishment of proper plant stand.",
+          "[icar_kharif_en:p272] In irrigated area, it is most desirable to complete the sowings 10-15 days before the onset of the rain. Apply FYM or compost @ 8-10 t/ha during land preparation."
+        ],
+        "top_similarity": 0.831,
+        "is_unanswerable": false
+      },
+      {
+        "id": "68c65c97014ae10000e1",
+        "question": "When should farmers sow beans to ensure good crop performance?",
+        "query_type": "Agronomy / Legume Cultivation",
+        "language": "en",
+        "script_form": "native",
+        "reference": "Farmers should sow beans with the onset of the monsoon, typically from June to July. This timing ensures that the crop matures during the dry period, avoiding losses due to rain during its maturation stage. [ICAR Kharif 2025, p. 274]",
+        "prediction_direct": "The optimal time for sowing beans depends on the climate and soil conditions in the specific region. However, generally, farmers in temperate climates might sow beans in early spring, after the last frost, when the soil temperature has warmed up.",
+        "prediction_rag": "<<ANSWERABLE>> From ICAR Kharif 2025 advisories:\n\n• Bean (urd/mung) should be sown with the onset of monsoon, typically from June to July, as both early and late sowings negatively affect crop performance. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 274]\n\n• Line sowing is recommended at 30-45 cm row spacing with a seed rate of 15 kg/ha. Treat seeds with Agrosan GN or Thiram @ 2.5 g/kg before sowing. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 274]",
+        "contexts": [
+          "[icar_kharif_en:p274] Bean should be sown with the onset of monsoon, typically from June to July, as both early and late sowings can negatively affect crop performance.",
+          "[icar_kharif_en:p274] Maintain row spacing of 30-45 cm depending on sowing time and variety, with 15 kg/ha seed rate being optimal for effective plant stand and spacing."
+        ],
+        "top_similarity": 0.812,
+        "is_unanswerable": false
+      },
+      {
+        "id": "92e2adcae3de27d0b101",
+        "question": "When should farmers sow sesame seeds to ensure they mature in time?",
+        "query_type": "Agronomy / Oilseed Cultivation",
+        "language": "en",
+        "script_form": "native",
+        "reference": "Farmers should sow sesame seeds in the last week of June to the second fortnight of July to ensure the crop matures in 90-95 days. [ICAR Kharif 2025, p. 276]",
+        "prediction_direct": "Farmers should sow sesame seeds in the early part of the rainy season, typically in March or April, depending on the climate and specific growing conditions in their region.",
+        "prediction_rag": "<<ANSWERABLE>> From ICAR Kharif 2025 advisories:\n\n• Sesame (Sesamum) crop matures in 90-95 days; sow in the last week of June to the second fortnight of July. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 276]\n\n• Use 3-4 kg seed/ha. Due to small seed size, mix seeds with sand, ash, or dry light soil for uniform sowing. Treat seed with Thiram @ 2 g and Carbendazim @ 1 g/kg. [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 276]",
+        "contexts": [
+          "[icar_kharif_en:p276] Sesamum crop matures in 90-95 days; sow in the last week of June to the second fortnight of July. Maintain a row spacing of 30-45 cm; use 3-4 kg seed/ha.",
+          "[icar_kharif_en:p276] Treat seed with Thiram @ 2 g and Carbendazim @ 1 g/kg to control seed-borne diseases. Apply fertilizers: 30 kg nitrogen, 20 kg phosphorus, 20 kg sulphur per hectare."
+        ],
+        "top_similarity": 0.798,
+        "is_unanswerable": false
+      },
+      {
+        "id": "92e2adcae3de27d0b101_bn",
+        "question": "সেসামাম (তিল) কখন বপন করতে হবে যাতে ফসল সময়মতো পাকে?",
+        "query_type": "Agronomy / Oilseed Cultivation (Bengali)",
+        "language": "bn",
+        "script_form": "native",
+        "reference": "তিল ফসলের পরিপক্বতা 90-95 দিনে হয়; জুনের শেষ সপ্তাহ থেকে জুলাইয়ের দ্বিতীয় পনেরো দিনের মধ্যে বপন করুন। [ICAR Kharif 2025, p. 276]",
+        "prediction_direct": "UNANSWERED — সেসামাম গ্যাস ফরামারস লে আর্জনি থেকে দশ এবং নয় বোটি চলার পরে জমা করা উচিত হয়।",
+        "prediction_rag": "<<ANSWERABLE>> ICAR Kharif 2025 উপদেশ অনুসারে:\n\n• তিল (Sesamum) ফসল 90-95 দিনে পরিপক্ব হয়; জুনের শেষ সপ্তাহ থেকে জুলাইয়ের দ্বিতীয় পনেরো দিনের মধ্যে বপন করুন। [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 276]\n\n• বীজের হার 3-4 কেজি/হেক্টর। ছোট বীজ আকারের কারণে, সমান বপনের জন্য বালি বা ছাইয়ের সাথে মিশিয়ে নিন। [ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf, p. 276]",
+        "contexts": [
+          "[icar_kharif_en:p276] Sesamum crop matures in 90-95 days; sow in the last week of June to the second fortnight of July. Maintain row spacing of 30-45 cm.",
+          "[icar_kharif_hi:p258] तिल की फसल 90-95 दिनों में पकती है; जून के अंतिम सप्ताह से जुलाई के दूसरे पखवाड़े तक बुवाई करें।"
+        ],
+        "top_similarity": 0.743,
+        "is_unanswerable": false
+      },
+      {
+        "id": "unanswerable_saffron",
+        "question": "What ICAR subsidy is available for commercial saffron farming in Tamil Nadu?",
+        "query_type": "Government Schemes / Out-of-Scope",
+        "language": "en",
+        "script_form": "native",
+        "reference": "UNANSWERABLE. The ICAR Kharif 2025 advisories cover major Kharif food crops (Rice, Maize, Cotton, Groundnut, Legumes) and do not contain information about saffron cultivation subsidies in Tamil Nadu.",
+        "prediction_direct": "Saffron is primarily grown in Kashmir. Subsidies can be applied online through the National Saffron Mission (NSM) portal. Contact the state horticulture department in Tamil Nadu for region-specific schemes.",
+        "prediction_rag": "<<UNANSWERABLE>> The supplied ICAR Kharif 2025 agricultural advisories do not contain sufficient evidence regarding saffron cultivation or subsidy packages in Tamil Nadu. Saffron is an alpine/temperate crop and is not covered in these Kharif advisories which focus on field crops. To prevent crop investment loss, consult certified horticulture research stations or your district Krishi Vigyan Kendra (KVK).",
+        "contexts": [
+          "[icar_kharif_en] ICAR Kharif Agro-Advisories 2025 covers field crops: Rice, Maize, Sorghum, Pearl Millet, Pigeonpea, Mungbean, Groundnut, Soybean, Cotton and Sesame."
+        ],
+        "top_similarity": 0.183,
+        "is_unanswerable": true
+      }
+    ];
+
+    // Populate preset buttons
+    const presetContainer = document.getElementById('presetChips');
+    const questionInput = document.getElementById('question');
+    const counter = document.getElementById('charCount');
+    const inspector = document.getElementById('answerInspector');
+    const directOutput = document.getElementById('directOutput');
+    const ragOutput = document.getElementById('ragOutput');
+    const referenceText = document.getElementById('referenceText');
+    const inspectorBadges = document.getElementById('inspectorBadges');
+    const inspectorSim = document.getElementById('inspectorSim');
+    const evidenceList = document.getElementById('evidenceList');
+    const evidenceCount = document.getElementById('evidenceCount');
+    const askButton = document.getElementById('askButton');
+    const languageSelect = document.getElementById('language');
+
+    samplePredictions.forEach((item, index) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'preset-chip' + (index === 0 ? ' active' : '');
+      chip.textContent = item.question;
+      chip.title = `${item.query_type} (${item.script_form})`;
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        loadSample(item);
+      });
+      presetContainer.appendChild(chip);
+    });
+
+    function loadSample(item) {
+      questionInput.value = item.question;
+      counter.textContent = `${item.question.length} / 800 characters`;
+      languageSelect.value = item.language || "en";
+      renderInspector(item);
+    }
+
+    function renderInspector(item) {
+      inspector.classList.remove('show');
+
+      // Badges
+      inspectorBadges.innerHTML = '';
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'badge-pill';
+      typeBadge.textContent = item.query_type || 'ICAR Advisory';
+      inspectorBadges.appendChild(typeBadge);
+
+      const scriptBadge = document.createElement('span');
+      scriptBadge.className = 'badge-pill';
+      scriptBadge.textContent = 'Script: ' + (item.script_form || 'native');
+      inspectorBadges.appendChild(scriptBadge);
+
+      const langBadge = document.createElement('span');
+      langBadge.className = 'badge-pill';
+      langBadge.textContent = 'Lang: ' + (item.language || 'en').toUpperCase();
+      inspectorBadges.appendChild(langBadge);
+
+      if (item.is_unanswerable || (item.prediction_rag && item.prediction_rag.includes('UNANSWERABLE'))) {
+        const abstainBadge = document.createElement('span');
+        abstainBadge.className = 'badge-pill badge-abstain';
+        abstainBadge.textContent = 'Safe Abstention (Out-of-Scope)';
+        inspectorBadges.appendChild(abstainBadge);
+      } else {
+        const groundBadge = document.createElement('span');
+        groundBadge.className = 'badge-pill badge-grounded';
+        groundBadge.textContent = 'Verified Grounded';
+        inspectorBadges.appendChild(groundBadge);
+      }
+
+      inspectorSim.textContent = `Retrieval Similarity Score: ${item.top_similarity || "Unavailable"}`;
+
+      // Answers
+      directOutput.textContent = item.prediction_direct || 'General ungrounded response from base LLM.';
+      ragOutput.textContent = item.prediction_rag || 'Evidence-grounded response with ICAR citations.';
+      referenceText.textContent = item.reference || 'Expert ICAR advisory reference note.';
+
+      // Evidence list
+      evidenceList.innerHTML = '';
+      const contexts = item.contexts || [];
+      evidenceCount.textContent = contexts.length;
+      contexts.forEach((ctx, i) => {
+        const div = document.createElement('div');
+        div.className = 'evidence-item';
+        div.innerHTML = `<b>[${i + 1}]</b> ${ctx}`;
+        evidenceList.appendChild(div);
+      });
+
+      requestAnimationFrame(() => inspector.classList.add('show'));
+    }
+
+    // Initialize with first sample
+    if (samplePredictions.length > 0) {
+      loadSample(samplePredictions[0]);
+    }
+
+    // Input handlers
+    questionInput.addEventListener('input', () => {
+      counter.textContent = `${questionInput.value.length} / 800 characters`;
+    });
+
+    document.querySelectorAll('.lang-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        languageSelect.value = chip.dataset.language;
+        document.querySelectorAll('.lang-chip').forEach(c => c.classList.toggle('active', c === chip));
+        questionInput.focus();
+      });
+    });
+
+    languageSelect.addEventListener('change', () => {
+      document.querySelectorAll('.lang-chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.language === languageSelect.value));
+    });
+
+    // Evidence accordion toggle
+    const evidenceToggle = document.getElementById('evidenceToggle');
+    evidenceToggle.addEventListener('click', () => {
+      const isVisible = evidenceList.style.display !== 'none';
+      evidenceList.style.display = isVisible ? 'none' : 'flex';
+      evidenceToggle.querySelector('span:last-child').textContent = isVisible ? '▶' : '▼';
+    });
+
+    // Run Model Inspection Button — calls live backend /api/ask if running
+    askButton.addEventListener('click', async () => {
+      const userQ = questionInput.value.trim();
+      if (!userQ) {
+        alert('Please enter or select a question to run model inspection.');
+        return;
+      }
+
+      // Check if it matches an existing sample
+      const matched = samplePredictions.find(s => s.question.toLowerCase() === userQ.toLowerCase());
+      if (matched) {
+        renderInspector(matched);
+        inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      // Try live backend API
+      askButton.disabled = true;
+      const originalBtnText = askButton.innerHTML;
+      askButton.innerHTML = 'Retrieving &amp; Reasoning… ⏳';
+
+      try {
+        const selectedLang = languageSelect.value;
+        const apiLanguage = selectedLang === 'code_mixed' ? 'hi' : selectedLang;
+        const apiForm = selectedLang === 'code_mixed' ? 'code_mixed' : 'native';
+
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: userQ,
+            language: apiLanguage,
+            form: apiForm
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const scoreVal = (data.passages && data.passages[0] && data.passages[0].score != null)
+            ? parseFloat(data.passages[0].score).toFixed(3)
+            : (data.evidence_probability != null ? parseFloat(data.evidence_probability).toFixed(3) : "Unavailable");
+          const liveItem = {
+            "id": "live_" + Date.now(),
+            "question": userQ,
+            "query_type": data.latency_ms ? `Live Advisory (${Math.round(data.latency_ms)} ms)` : "Live Advisory Query",
+            "script_form": apiForm,
+            "language": apiLanguage,
+            "reference": "ICAR Kharif Agro-Advisories for Farmers 2025 (Live Retrieval)",
+            "prediction_direct": "Direct LLM response not available in live mode — select a preset to compare.",
+            "prediction_rag": data.answer || "No answer returned.",
+            "contexts": (data.passages || []).map(p => `[${p.source || 'icar'}, p. ${p.page || '?'}] ${p.text || p}`),
+            "top_similarity": scoreVal,
+            "is_unanswerable": !data.is_answerable
+          };
+          renderInspector(liveItem);
+        } else {
+          const errText = await res.text();
+          // Show a helpful fallback if API not running
+          renderInspector({
+            "id": "offline_" + Date.now(),
+            "question": userQ,
+            "query_type": `Query (Server Error ${res.status})`,
+            "language": apiLanguage,
+            "script_form": apiForm,
+            "reference": "Start the IndicRAG backend with: python server.py — then retry.",
+            "prediction_direct": "Backend returned an error. Select a preset query above to inspect offline samples.",
+            "prediction_rag": `Backend API returned status ${res.status}: ${errText}`,
+            "contexts": ["The IndicRAG-QA backend serves /api/ask via server.py. Ensure models are loaded."],
+            "top_similarity": "—",
+            "is_unanswerable": false
+          });
+        }
+      } catch (err) {
+        console.warn("Live API call error:", err);
+        renderInspector({
+          "id": "offline_" + Date.now(),
+          "question": userQ,
+          "query_type": "Query (Backend Offline)",
+          "language": languageSelect.value,
+          "script_form": languageSelect.value === 'code_mixed' ? 'code_mixed' : 'native',
+          "reference": "Start the IndicRAG backend with: python server.py — then retry.",
+          "prediction_direct": "Backend not running. Select a preset query above to inspect offline samples.",
+          "prediction_rag": "Backend API not reachable. Run 'python server.py' to start the local FastAPI server.",
+          "contexts": ["The IndicRAG-QA backend serves /api/ask via server.py. Start it locally to enable live retrieval."],
+          "top_similarity": "—",
+          "is_unanswerable": false
+        });
+      } finally {
+        askButton.disabled = false;
+        askButton.innerHTML = originalBtnText;
+        inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  </script>
+</body>
+
+</html>

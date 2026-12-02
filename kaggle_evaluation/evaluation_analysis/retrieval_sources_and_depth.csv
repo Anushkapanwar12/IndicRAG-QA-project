@@ -1,0 +1,23 @@
+split,method,queries,expected_queries,min_depth,max_depth,mrr_depth,sources
+test,bge,521,521,10,10,10,Local retrieval.jsonl
+test,bm25,521,521,10,10,10,Local retrieval.jsonl
+test,e5,521,521,10,10,10,Local retrieval.jsonl
+test,e5_ft,521,521,10,10,10,Local retrieval.jsonl
+test,hybrid_e5,521,521,10,10,10,Local retrieval.jsonl
+test,hybrid_e5_ft,521,521,10,10,10,Local retrieval.jsonl
+test,hybrid_e5_ft_rerank,521,521,10,10,10,Local retrieval.jsonl
+test,indicbert,521,521,10,10,10,Local retrieval.jsonl
+test,minilm,521,521,10,10,10,Local retrieval.jsonl
+test,muril,521,521,10,10,10,Local retrieval.jsonl
+test,tfidf,521,521,10,10,10,Local retrieval.jsonl
+val,bge,516,516,10,10,10,Local retrieval.jsonl
+val,bm25,516,516,10,10,10,Local retrieval.jsonl
+val,e5,516,516,10,10,10,Local retrieval.jsonl
+val,e5_ft,516,516,10,10,10,Local retrieval.jsonl
+val,hybrid_e5,516,516,10,10,10,Local retrieval.jsonl
+val,hybrid_e5_ft,516,516,10,10,10,Local retrieval.jsonl
+val,hybrid_e5_ft_rerank,516,516,10,10,10,Local retrieval.jsonl
+val,indicbert,516,516,10,10,10,Local retrieval.jsonl
+val,minilm,516,516,10,10,10,Local retrieval.jsonl
+val,muril,516,516,10,10,10,Local retrieval.jsonl
+val,tfidf,516,516,10,10,10,Local retrieval.jsonl

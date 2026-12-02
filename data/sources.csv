@@ -1,0 +1,9 @@
+doc_id,family,language,region,year,url,kind
+icar_kharif_en,icar_kharif_2025,en,India,2025,https://icar.gov.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf,pdf
+icar_kharif_regional,icar_kharif_2025,multi,India,2025,https://icar.gov.in/sites/default/files/Circulars/ICAR%20Kharif%20Agro-Advisories%20for%20Farmers%202025__multi%20language%2B%2BNew.pdf,pdf
+tnau_rice,tnau_rice,en,Tamil Nadu,,https://agritech.tnau.ac.in/agriculture/agri_cereals_rice2.html,html
+tnau_rotation,tnau_rotation,en,Tamil Nadu,,https://agritech.tnau.ac.in/agriculture/agri_cropselect.html,html
+tnau_cauvery,tnau_cauvery,en,Cauvery Delta,,https://agritech.tnau.ac.in/agriculture/agri_agrometeorology_croppingpattern_cauvery.html,html
+tnau_west,tnau_west,en,Western Tamil Nadu,,https://agritech.tnau.ac.in/agriculture/agri_agrometeorology_croppingpattern_westernzone.html,html
+tnau_nw,tnau_nw,en,Northwestern Tamil Nadu,,https://agritech.tnau.ac.in/agriculture/agri_agrometeorology_croppingpattern_northwesternzone.html,html
+tnau_paddy,tnau_paddy,en,Tamil Nadu,,https://www.agritech.tnau.ac.in/expert_system/paddy/cultivationpractices5.html,html
